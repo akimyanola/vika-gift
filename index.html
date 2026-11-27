@@ -6,7 +6,7 @@
 <title>Вика, это тебе</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: лёгкий, дерзкий, как fashion-тизер в сторис подруги
    IDEA: быстрый ч/б монтаж из десятков кадров, поверх рубленые слова, как рекламный ролик бренда
@@ -21,7 +21,8 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 .panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12) brightness(.9);transform:scale(var(--z,1.08)) translate(var(--x,0),var(--y,0));transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .panel img.cut{transition:none}
 .stage{transition:filter 1.6s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
-.bday .stage{filter:blur(16px) brightness(.5);transform:scale(1.06)}
+.bday .stage,.intro .stage{filter:blur(16px) brightness(.5);transform:scale(1.06)}
+.intro .word{opacity:0}
 .bday .meta{opacity:0;transition:opacity .8s}
 @media(min-width:820px){.stage{grid-template-columns:1fr 1fr 1fr;gap:6px}}
 .grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:3;pointer-events:none;opacity:.12;
@@ -57,6 +58,12 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 .hb p{font-weight:300;font-size:clamp(15px,1.8vw,20px);opacity:0;transform:translateY(10px)}
 .bday .hb p{opacity:.95;transform:none;transition:all .9s ease 1.6s}
 .bday .word{opacity:0;transition:opacity .3s}
+.hi{position:fixed;inset:0;z-index:6;display:grid;place-content:center;text-align:center;padding:0 5vw;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.intro .hi{opacity:1}
+.hi h1{font-weight:200;font-size:clamp(38px,10vw,160px);line-height:.95;letter-spacing:-.03em;text-transform:lowercase}
+.hi .l{display:block;overflow:hidden;padding-bottom:.08em}
+.hi .l>span{display:inline-block;transform:translateY(105%);opacity:0}
+.intro.ready .hi .l>span{transform:none;opacity:1;transition:transform 1.2s cubic-bezier(.2,.9,.2,1),opacity 1.2s ease;transition-delay:calc(.3s + var(--i)*.22s)}
 .spark{position:fixed;z-index:5;width:6px;height:6px;border-radius:50%;background:#fff;pointer-events:none;opacity:0}
 .bday .spark{animation:fly var(--t) cubic-bezier(.1,.7,.2,1) var(--d) forwards}
 @keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
@@ -82,8 +89,10 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 <div class="word" id="word" aria-live="polite"><span></span></div>
 <div id="sparks" aria-hidden="true"></div>
 <div class="hb" id="hb" aria-live="polite">
-  <h1><span class="l"><span style="--i:0">с днём</span></span><span class="l"><span style="--i:1">рождения,</span></span><span class="l"><span style="--i:2">вика!</span></span></h1>
-  <p>твой подарок — фотосессия в лиссабоне. выбирай день и пиши мне</p>
+  <h1><span class="l"><span style="--i:0">выбирай</span></span><span class="l"><span style="--i:1">день</span></span><span class="l"><span style="--i:2">и пиши!</span></span></h1>
+</div>
+<div class="hi" id="hi" aria-live="polite">
+  <h1><span class="l"><span style="--i:0">с днём</span></span><span class="l"><span style="--i:1">рождения,</span></span><span class="l"><span style="--i:2">вика</span></span></h1>
 </div>
 <div class="meta tl"><span class="rec"></span>для вики</div>
 <div class="meta tr">lisboa</div>
@@ -101,7 +110,7 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
   const N = 40;
   // порядок кадров: новые 10 вперемешку со старыми
   const ORDER = [0,30,1,2,31,3,4,5,32,6,7,33,8,9,10,34,11,12,35,13,14,15,36,16,17,37,18,19,20,38,21,22,23,39,24,25,26,27,28,29];
-  const WORDS = [['вика'], ['это тебе'], ['фото<wbr>сессия', 1], ['в лиссабоне', 1], ['гуляем'], ['болтаем'], ['смеёмся'], ['я снимаю'], ['ты просто ты', 1]];
+  const WORDS = [['я хочу'], ['подарить тебе', 1], ['фото<wbr>сессию', 1], ['в лиссабоне', 1], ['гуляем'], ['болтаем'], ['смеёмся'], ['я снимаю'], ['ты просто ты', 1]];
   const CUT = 230;                 // мс на кадр
   const PER = Math.ceil(N / WORDS.length); // кадров на слово
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,10 +172,22 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
     document.body.classList.add('bday');
     setTimeout(() => document.body.classList.add('final'), 2200);
   }
+  // начало: размытый кадр и тонкое «с днём рождения, вика»
+  function intro() {
+    done = true;
+    panels.forEach((img, k) => { img.src = src(ORDER[(N - 1 - k)]); });
+    document.body.classList.add('intro');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
+    timer = setTimeout(() => {
+      document.body.classList.remove('intro', 'ready');
+      done = false;
+      setTimeout(() => { panels.forEach(show); step(); }, 500);
+    }, reduce ? 2500 : 3400);
+  }
   function restart() {
     clearTimeout(timer); document.body.classList.remove('bday', 'final');
     shown = 0; p = 0; wi = -1; done = false;
-    setTimeout(() => { panels.forEach(show); step(); }, 500);
+    intro();
   }
 
   stage.addEventListener('click', () => { if (!done) { clearTimeout(timer); step(); } });
@@ -180,7 +201,7 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
     lp.textContent = Math.round(loadedCount / N * 100) + '%';
     if (!started && (loadedCount >= N || performance.now() - t0 > 9000)) {
       started = true; $('load').classList.add('hide');
-      panels.forEach(show); step(); return;
+      intro(); return;
     }
     setTimeout(wait, 80);
   })();
