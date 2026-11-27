@@ -66,7 +66,7 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 <div class="word" id="word" aria-live="polite"><span></span></div>
 <div class="meta tl"><span class="rec"></span>для вики</div>
 <div class="meta tr">lisboa</div>
-<div class="meta bl" id="ctr">001 / 071</div>
+<div class="meta bl" id="ctr">001 / 030</div>
 <div class="dock">
   <button class="btn again" id="again" type="button">↺ ещё</button>
   <a class="btn ig" href="https://www.instagram.com/bokkomaru/" target="_blank" rel="noopener">
@@ -77,7 +77,7 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 
 <script>
 {
-  const N = 71;
+  const N = 30;
   const WORDS = [
     ['вика'], ['это тебе'], ['фото<wbr>сессия', 1], ['в лиссабоне', 1],
     ['гуляем'], ['болтаем'], ['смеёмся'], ['я снимаю'], ['ты просто ты', 1],
@@ -93,9 +93,7 @@ html,body{height:100%;background:#000;color:var(--w);overflow:hidden;font-family
 
   // предзагрузка
   const loaded = [];
-  const SKIP = [0];
-  const imgs = Array.from({length: N}, (_, i) => {
-    if (SKIP.includes(i)) return null;
+    const imgs = Array.from({length: N}, (_, i) => {
     const im = new Image(); im.decoding = 'async';
     im.onload = () => loaded.push(i); im.src = src(i); return im;
   });
